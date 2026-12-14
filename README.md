@@ -23,9 +23,13 @@ This repository gives larger sets that follow **exactly the same rules**, for ev
 | 8  | 2 | 7       | **8**       | |
 | 9  | 2 | 12      | **15**      | +25% |
 | 10 | 2 | 32 (alt list) | **34** | +6% |
+| 11 | 2 | 75      | **78**      | +4.0% |
+| 12 | 2 | 179     | **184**     | +2.8% |
+| 13 | 2 | 468     | **471**     | +0.6% |
+| 14 | 2 | 1,156   | **1,159**   | +0.3% |
 
 The files are `sets/free_n<length>_r<errors>_M<size>.txt`, one barcode per line, the same format as the published
-lists. Lengths 15–16 (1 error) and 11–18 (2 errors) were not attempted. The searches were still finding improvements
+lists. Lengths 15–16 (1 error) and 15–18 (2 errors) were not attempted. The searches were still finding improvements
 when they were stopped, so these sizes are not the limit.
 
 ## The rules
@@ -54,7 +58,7 @@ node check/check_bf.js sets/free_n8_r1_M243.txt 1
 OK (brute force): 243 barcodes, length 8, 1-error decode spheres disjoint over all 65536 words; candidate rules hold
 ```
 
-All fourteen files pass `bc check`. The files for lengths 6–8 also pass `check_bf.js`.
+All eighteen files pass `bc check`. The files for lengths 6–8 also pass `check_bf.js`.
 
 ## How they were found
 Iterated local search for maximum independent set, in the style of Andrade, Resende & Werneck (2012): repeatedly
@@ -64,6 +68,10 @@ lists were the starting points.
   It found the 2-error sets for lengths 6–8 and the length-6 set.
 - `search/bc4.c` is bc2 with 64-bit sizes, for 2 errors at lengths 9–10 (about 1 GB and 7 GB). It found the
   2-error sets for lengths 9 and 10 in 20–25 minute runs.
+- `search/bc5.c` (2 errors, lengths up to 14) keeps one more barcode than the best valid set, lets the decode
+  spheres overlap, and moves one barcode at a time (tabu search) until no word is covered twice. Only a coverage
+  count per word (2 bytes) and the spheres of the chosen barcodes are stored. It found the 2-error sets for
+  lengths 11–14 in 30-minute runs. On lengths 8–10 it matches bc2/bc4 (8, 15, and 33 against 34).
 - `search/bc3.c` (1 error only, lengths up to 15) stores just a few bytes per word: about 1.3 GB at length 14. For one
   error the decode sphere is exactly the set of words one FREE operation away, and the operations are symmetric,
   so two barcodes clash exactly when they are within two operations. `bc3 n 1 -selftest` checks this (every word
